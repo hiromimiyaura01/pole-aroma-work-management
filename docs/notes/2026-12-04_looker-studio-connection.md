@@ -49,7 +49,7 @@ select * from metrics.connection_test;
 ## 4. Supabase で、つなぐ先の情報を見る
 
 1. プロジェクトの画面の上の **「Connect」** を押す
-2. **「Session pooler」** の欄を見る(「Direct connection」ではない)
+2. 接続の方法を選ぶ欄(プルダウン。最初は「Direct connection」になっている)を開いて、**「Session pooler」** を選ぶ(2026-12-04 追記:欄が並んでいるのではなく、プルダウンで切りかえる形だった)
 3. 次の3つを控える
    - **host**:`aws-…pooler.supabase.com` のような名前
    - **port**:`5432`
