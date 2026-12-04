@@ -92,7 +92,16 @@ select * from metrics.connection_test;
 
 - 【事実】Looker Studio が動作を確かめている PostgreSQL の版は 9.6〜14(上の Google の資料)。Supabase はもっと新しい版なので、動かない可能性がある【推測】。そのときも Claude に知らせる。
 
-## 7. 結果を残す
+## 7. 1回目の結果(2026-12-04)
+
+- 【事実】接続できた。SSL も有効にできた。
+- つまずいたところ(次に同じことをする人のために)
+  1. Connect の画面の「Session pooler」は、並んだ欄ではなく **プルダウンで切りかえる** 形だった
+  2. SSL の証明書は、拡張子 `.crt` のままでは Looker Studio に上げられなかった。**`.pem` に名前を変えたら上げられた**(中身は同じ)
+  3. 「アクセスが拒否されました」のエラーが出た。Looker Studio の文面では理由が分からず、**Supabase の Logs の Pooler の記録** に `password authentication failed for user "postgres"` が残っていた → ユーザー名が Connect の画面の **`postgres.<番号>` のまま** だった。`looker_reader.<番号>` に直してつながった
+- 【事実】Pooler の記録が残ったので、自分で作ったユーザーをプーラーが認識しない問題(ネットの報告)は、今回は起きなかった
+
+## 8. 結果を残す
 
 - つながったか/かかった時間/つまずいたところ → `docs/ax/learning-log.md`
 - 10 と decision-log 2026-11-06 の【要確認】を「確認済み」にする
