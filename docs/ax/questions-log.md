@@ -424,6 +424,9 @@
   - `today` という言葉はない。今日の日付は `current_date`。
   - 「今日以前」は今日を含むので `<=`。
   - 「販売終了日が空 **か** 今日以降」は、`is not null` ではなく `(sold_until is null or sold_until >= current_date)`。`and` と `or` を混ぜるときは、かっこでくくる(くくらないと `and` が先に結びつく)。
+  - 2回目:`sold_from <= current_date or sold_until is null` → 「どちらか1つに当てはまれば出る」ので、去年でやめた商品・来月から売る商品も出てしまう。今のデータでは結果が偶然合っていた。**結果が合っていても、条件がまちがっていることがある**(だから SQL そのものを見て確かめる=コードレビュー)。
+  - 3回目:`sold_from <= current_date and sold_until is null or sold_until >= current_date` → `and` が `or` より先に結びつき、`(開始日が今日以前 and 終了日が空) or 終了日が今日以降` と読まれる。来年の期間限定の商品が出てしまう。算数の「× は + より先」と同じ(`and` が ×、`or` が +)。
+- **ひろみの言葉**:「へ〜〜〜そうなんだ」
 
 ## 用語集
 
