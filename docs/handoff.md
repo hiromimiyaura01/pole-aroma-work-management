@@ -60,7 +60,7 @@
 - ✅ Looker Studio の接続(`docs/notes/2026-12-04_looker-studio-connection.md`。つまずき3つは手順書の 7)。`metrics.connection_test` の数がアプリと一致した
 - ① **北極星(段階1)の SQL を、ひろみが書く**(Claude は骨組みとヒント。ひろみはまず SQL Editor で普通の select を書き、答えが合ったら Claude が関数とビューの形に包む)
   - 確認を終えた = 最新の改正で `formula_check_board` の判断待ち(undecided・changed・hold)も、直すもの(`fix`=未確認・本文の確認が必要)も0件の処方
-  - 分母は「販売中の商品の数」を手で入れる案(a)をおすすめ済み。**ひろみの返事はまだ**(12処方を登録し終えていないので、販売名のある処方だけで割ると 3/3=100% に見える問題)
+  - 分母は「販売中の商品の数」を手で入れる表 `metrics.on_sale_counts`(decision-log 2026-12-09。`migrations/20261209000001_metrics_on_sale_counts.sql`)
   - 2026-12-04 の時点:本文の確認が必要 0件(5処方とも)/未確認 P00003・P00005 に1件ずつ/判断待ち P00005 に3件
 - ② 小さな PR:「Annex になし」の精油に、精油ごとの判断(理由は必須・資料は任意)/「本文の確認が必要」に判断のボタン
 - ③ K1〜K10 のビュー(Claude。K3 は「AI の読み間違い」と「書き方の違い」を分ける。分け方は例を見ながら一緒に決める)、Looker Studio のダッシュボード
