@@ -6,6 +6,11 @@ import { Badge, buttonClass, inputClass } from "@/components/ui";
 
 function AnnexBadge({ oil }: { oil: OilStatus }) {
   if (!oil.annex_match) return <Badge tone="warn">Annex 未設定</Badge>;
+  if (oil.annex_match === "none") {
+    // 判断の列は 20261216000001 の SQL で足したもの。Run する前(undefined)は今までどおり
+    if (oil.none_decided_at) return <Badge tone="muted">Annex になし・判断済み</Badge>;
+    if (oil.none_decided_at === null) return <Badge tone="warn">Annex になし・未判断</Badge>;
+  }
   const tone = oil.annex_match === "exact" ? "ok" : oil.annex_match === "approx" ? "info" : "muted";
   return <Badge tone={tone}>Annex {MATCH_LABELS[oil.annex_match]}</Badge>;
 }

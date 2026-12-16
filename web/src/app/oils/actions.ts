@@ -121,10 +121,21 @@ export async function setAnnexLink(formData: FormData) {
     reason,
     checked_on: new Date().toISOString().slice(0, 10),
   };
+  // 結びつきを記録し直したら、「Annex になし」への判断は消す(何に対する判断か、が変わるため)
+  // 判断の列は 20261216000001 の SQL で足したもの。Run する前に送ると保存できないので、列があるときだけ消す
+  const supabase = await createClient();
+  const { data: current } = await supabase
+    .from("oil_annex_links")
+    .select("*")
+    .eq("oil_id", id)
+    .eq("amendment", AMENDMENT)
+    .maybeSingle();
+  const resetDecision = current && "none_decided_at" in current
+    ? { none_decided_at: null, none_decision_reason: null, none_decision_source: null }
+    : {};
   if (matchType !== "none" && !row.ncs_name) fail(`/oils/${id}`, "Annex の精油を選んでください");
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("oil_annex_links").upsert(row);
+  const { error } = await supabase.from("oil_annex_links").upsert({ ...row, ...resetDecision });
   if (error) fail(`/oils/${id}`, `保存できませんでした:${error.message}`);
 
   revalidatePath("/oils");
@@ -141,6 +152,47 @@ export async function clearAnnexLink(formData: FormData) {
     .eq("oil_id", id)
     .eq("amendment", AMENDMENT);
   if (error) fail(`/oils/${id}`, `外せませんでした:${error.message}`);
+
+  revalidatePath("/oils");
+  redirect(`/oils/${id}?saved=1`);
+}
+
+// 「Annex になし」の精油に、「調べた結果、上限なしで使ってよい」と判断を記録する(理由は必須・資料は任意)
+// 記録すると、処方の確認で「未確認」に出なくなる(decision-log 2026-12-16)
+export async function decideAnnexNone(formData: FormData) {
+  const id = String(formData.get("id"));
+  const reason = text(formData, "none_decision_reason");
+  if (!reason) fail(`/oils/${id}`, "判断の理由を書いてください");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("oil_annex_links")
+    .update({
+      none_decision_reason: reason,
+      none_decision_source: text(formData, "none_decision_source"),
+      none_decided_at: new Date().toISOString(),
+    })
+    .eq("oil_id", id)
+    .eq("amendment", AMENDMENT)
+    .eq("match_type", "none")
+    .select("oil_id");
+  if (error) fail(`/oils/${id}`, `記録できませんでした:${error.message}`);
+  if (!data || data.length === 0) fail(`/oils/${id}`, "先に「Annex になし として記録する」を押してください");
+
+  revalidatePath("/oils");
+  redirect(`/oils/${id}?saved=1`);
+}
+
+// 「Annex になし」の判断を取り消す(未確認に戻る)
+export async function clearAnnexNoneDecision(formData: FormData) {
+  const id = String(formData.get("id"));
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("oil_annex_links")
+    .update({ none_decision_reason: null, none_decision_source: null, none_decided_at: null })
+    .eq("oil_id", id)
+    .eq("amendment", AMENDMENT);
+  if (error) fail(`/oils/${id}`, `取り消せませんでした:${error.message}`);
 
   revalidatePath("/oils");
   redirect(`/oils/${id}?saved=1`);
