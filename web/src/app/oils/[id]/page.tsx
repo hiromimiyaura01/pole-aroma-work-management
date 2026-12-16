@@ -12,6 +12,8 @@ import {
   deleteOil,
   setAnnexLink,
   clearAnnexLink,
+  decideAnnexNone,
+  clearAnnexNoneDecision,
   addStandardLink,
   removeStandardLink,
 } from "../actions";
@@ -67,6 +69,50 @@ function limitText(s: Pick<StandardLimit, "effective_kind" | "effective_pct">) {
     default:
       return s.effective_kind;
   }
+}
+
+// ---- 「Annex になし」の精油への判断(decision-log 2026-12-16)------------------
+// Annex になし だけでは「未確認」のまま。ひろみが別の資料で調べて判断を記録すると、未確認から外れる
+function AnnexNoneDecision({ oil }: { oil: OilStatus }) {
+  // 判断の列は 20261216000001 の SQL で足したもの。Run する前は出さない
+  if (oil.none_decided_at === undefined) return null;
+
+  if (oil.none_decided_at) {
+    return (
+      <div className="flex flex-col gap-1 rounded bg-gray-50 p-3 dark:bg-gray-900">
+        <p>
+          <Badge tone="ok">判断済み</Badge> 調べた結果、上限なしで使ってよい(
+          {new Date(oil.none_decided_at).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })})
+        </p>
+        <p className="text-gray-600 dark:text-gray-300">理由:{oil.none_decision_reason}</p>
+        {oil.none_decision_source && (
+          <p className="text-gray-600 dark:text-gray-300">資料:{oil.none_decision_source}</p>
+        )}
+        <form action={clearAnnexNoneDecision}>
+          <input type="hidden" name="id" value={oil.id} />
+          <SubmitButton className={subButtonClass} pendingText="処理中…">判断を取り消す(未確認に戻す)</SubmitButton>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <form action={decideAnnexNone} className="flex flex-col gap-2 rounded bg-gray-50 p-3 dark:bg-gray-900">
+      <input type="hidden" name="id" value={oil.id} />
+      <p>
+        <Badge tone="warn">未判断</Badge> このままだと、確認の結果に「未確認の精油あり」と出ます。
+        別の資料で調べて、上限なしで使ってよいと判断したら、記録してください。
+      </p>
+      <p className="text-xs text-amber-700 dark:text-amber-300">
+        学名の綴りが Annex と違うことがあります。英語の名前でも探しましたか?(例:Cypress、Lime)
+      </p>
+      <input name="none_decision_reason" required placeholder="理由(必須。例:購入先の成分分析表に、IFRA の規制成分が見当たらない)" className={inputClass} />
+      <input name="none_decision_source" placeholder="資料(任意。例:〇〇社 COA ロット番号、文献名)" className={inputClass} />
+      <div>
+        <SubmitButton className={subButtonClass} pendingText="処理中…">調べた結果、上限なしで使ってよいと記録する</SubmitButton>
+      </div>
+    </form>
+  );
 }
 
 // ---- Annex との結びつき -------------------------------------------------
@@ -127,6 +173,7 @@ async function AnnexSection({ oil, searchParams }: { oil: OilStatus; searchParam
           </p>
           {linkedIds && <NcsIds ncs={linkedIds} />}
           {oil.annex_reason && <p className="text-gray-600 dark:text-gray-300">理由:{oil.annex_reason}</p>}
+          {oil.annex_match === "none" && <AnnexNoneDecision oil={oil} />}
           <form action={clearAnnexLink}>
             <input type="hidden" name="id" value={oil.id} />
             <SubmitButton className={subButtonClass} pendingText="処理中…">結びつきを外す(未設定に戻す)</SubmitButton>
@@ -182,6 +229,9 @@ async function AnnexSection({ oil, searchParams }: { oil: OilStatus; searchParam
       <form action={setAnnexLink} className="flex flex-col gap-2 border-t border-gray-200 pt-3 dark:border-gray-700">
         <input type="hidden" name="id" value={oil.id} />
         <p className="text-sm">探しても Annex に該当するものがないとき:</p>
+        <p className="text-xs text-amber-700 dark:text-amber-300">
+          学名の綴りが Annex と違うことがあります。英語の名前でも探しましたか?(例:Cypress、Lime)
+        </p>
         <input name="reason" placeholder="理由(例:Annex に載っていない)" className={inputClass} />
         <div>
           <SubmitButton name="match_type" value="none" className={subButtonClass} pendingText="処理中…">Annex になし として記録する</SubmitButton>

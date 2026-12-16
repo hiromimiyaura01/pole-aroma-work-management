@@ -204,7 +204,9 @@ function FixCard({ item }: { item: CheckItem }) {
       </p>
       {item.item_type === "oil" && c?.oil_id && (
         <Link href={`/oils/${c.oil_id}`} className="text-xs underline">
-          この精油の Annex との結びつきを選ぶ →
+          {item.note?.startsWith("Annex になし")
+            ? "この精油を調べて、上限なしで使ってよいかを判断する →"
+            : "この精油の Annex との結びつきを選ぶ →"}
         </Link>
       )}
       {item.item_type === "standard" && (

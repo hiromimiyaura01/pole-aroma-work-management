@@ -44,6 +44,10 @@ export type OilStatus = Oil & {
   annex_iso_category: string | null;
   annex_reason: string | null;
   standard_link_count: number;
+  // 「Annex になし」の精油への判断(20261216000001 の SQL で足した列。Run する前は undefined)
+  none_decision_reason?: string | null;
+  none_decision_source?: string | null;
+  none_decided_at?: string | null;
 };
 
 // 検索の言葉から、Supabase の検索式を壊す文字を取り除く
