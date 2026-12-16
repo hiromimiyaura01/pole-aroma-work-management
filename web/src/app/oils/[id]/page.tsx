@@ -103,6 +103,9 @@ function AnnexNoneDecision({ oil }: { oil: OilStatus }) {
         <Badge tone="warn">未判断</Badge> このままだと、確認の結果に「未確認の精油あり」と出ます。
         別の資料で調べて、上限なしで使ってよいと判断したら、記録してください。
       </p>
+      <p className="text-xs text-amber-700 dark:text-amber-300">
+        学名の綴りが Annex と違うことがあります。英語の名前でも探しましたか?(例:Cypress、Lime)
+      </p>
       <input name="none_decision_reason" required placeholder="理由(必須。例:購入先の成分分析表に、IFRA の規制成分が見当たらない)" className={inputClass} />
       <input name="none_decision_source" placeholder="資料(任意。例:〇〇社 COA ロット番号、文献名)" className={inputClass} />
       <div>
@@ -226,6 +229,9 @@ async function AnnexSection({ oil, searchParams }: { oil: OilStatus; searchParam
       <form action={setAnnexLink} className="flex flex-col gap-2 border-t border-gray-200 pt-3 dark:border-gray-700">
         <input type="hidden" name="id" value={oil.id} />
         <p className="text-sm">探しても Annex に該当するものがないとき:</p>
+        <p className="text-xs text-amber-700 dark:text-amber-300">
+          学名の綴りが Annex と違うことがあります。英語の名前でも探しましたか?(例:Cypress、Lime)
+        </p>
         <input name="reason" placeholder="理由(例:Annex に載っていない)" className={inputClass} />
         <div>
           <SubmitButton name="match_type" value="none" className={subButtonClass} pendingText="処理中…">Annex になし として記録する</SubmitButton>
