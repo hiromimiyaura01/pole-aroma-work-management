@@ -97,6 +97,8 @@ export function FormulaForm({
             <input type="hidden" name="remember" value={l.hint && l.remember ? "1" : "0"} />
             <input type="hidden" name="matched_by" value={l.hint?.matchedBy ?? ""} />
             <input type="hidden" name="initial_oil_id" value={l.hint?.initialOilId ?? ""} />
+            <input type="hidden" name="initial_amount" value={l.hint?.initialAmount ?? ""} />
+            <input type="hidden" name="initial_group" value={l.hint?.initialGroup ?? ""} />
             <div className="flex items-center justify-between text-xs text-gray-500">
               <span>
                 {i + 1}行目
