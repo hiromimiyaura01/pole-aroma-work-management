@@ -105,3 +105,9 @@ select * from metrics.connection_test;
 
 - つながったか/かかった時間/つまずいたところ → `docs/ax/learning-log.md`
 - 10 と decision-log 2026-11-06 の【要確認】を「確認済み」にする
+
+## 9. 2つ目からのデータソース(2026-12-16 追記)
+
+- 指標のビューを足すたびに、レポートの「データを追加」→「PostgreSQL」で、**1〜5 と同じ値** を入れる。違うのはカスタムクエリだけ(例:`select * from metrics.north_star_stage1`)
+- 【事実】2回目も、ユーザー名でつまずいた(番号だけを入れていた)。**ユーザー名は `looker_reader.` + プロジェクトの番号**。番号は Supabase の URL の `project/` の後ろでも見られる
+- 【事実】2026-12-16 の時点で、Looker Studio は「データポータル」という名前に変わっていた(画面のお知らせ)。手順は同じ
