@@ -82,6 +82,7 @@
 - 【推測】提案:**(b)**。07 の見積もり(R17:記録と SQL での集計)に収まりやすく、ひろみが SQL を書く場面にもなる(エンジニアと対等に話す練習)。
 - **決定(2026-11-06):(b) Looker Studio**(ひろみ)。
 - 注:Looker Studio が Supabase(PostgreSQL)につなげられるかは、実装の前に確認する【要確認】。
+  - → 【事実】2026-12-04 に接続できた(セッションプーラー経由、見るだけのユーザー `looker_reader`、SSL あり)。手順は `docs/notes/2026-12-04_looker-studio-connection.md`。
 
 ## 5. T4:不変 ID の形
 
