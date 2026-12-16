@@ -111,3 +111,15 @@ select * from metrics.connection_test;
 - 指標のビューを足すたびに、レポートの「データを追加」→「PostgreSQL」で、**1〜5 と同じ値** を入れる。違うのはカスタムクエリだけ(例:`select * from metrics.north_star_stage1`)
 - 【事実】2回目も、ユーザー名でつまずいた(番号だけを入れていた)。**ユーザー名は `looker_reader.` + プロジェクトの番号**。番号は Supabase の URL の `project/` の後ろでも見られる
 - 【事実】2026-12-16 の時点で、Looker Studio は「データポータル」という名前に変わっていた(画面のお知らせ)。手順は同じ
+
+## 10. 週1回のページ(K3・K4・K5・K9。2026-12-16 追記)
+
+9 と同じ手順で、カスタムクエリを3つ足す。
+
+| データソース | カスタムクエリ | ページに置くもの |
+|---|---|---|
+| 週ごと | `select * from metrics.weekly_readings` | 表(週・`ai_error_rate`(K3)・`writing_rate`・`n_readings_over_20pct`・`dictionary_rate`(K5)・`avg_read_sec`・`avg_cost_yen`(K9))。たまってきたら `ai_error_rate` の折れ線 |
+| 続いている回数 | `select * from metrics.ai_error_free_streak` | スコアカード(`streak`=K4) |
+| 読み取りごと | `select * from metrics.reading_checks` | 表(どの読み取りで直したかを見る) |
+
+- 割合は 0〜1 の数。Looker Studio で項目の型を「パーセント」にすると % で出る
