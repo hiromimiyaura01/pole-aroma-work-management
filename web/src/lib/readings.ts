@@ -148,6 +148,8 @@ export type LineHint = {
   flags: string[]; // 確認してほしいこと(画面に出す)
   matchedBy: MatchedBy; // 精油を最初に選んでおいた理由(辞書/名前がぴったり/なし)
   initialOilId: string; // 最初に選んでおいた精油(人が直したかを、あとで数えるため)
+  initialAmount: string; // 最初に入れておいた数字(読めなければ "")。人が直したかを、あとで数えるため(R17 の K3)
+  initialGroup: string; // 最初に入れておいたグループ(なければ "")。同上
   rememberDefault: boolean; // 「この書き方を覚える」を最初からオンにするか
   askEveryTime: boolean; // 辞書で「毎回選ぶ」にした書き方
 };
@@ -203,17 +205,20 @@ export function draftToFormInput(
     }
     if (l.note) flags.push(`AI のメモ:${l.note}`);
 
-    lines.push({
+    const line = {
       oil_id: oilId,
       amount: amount === null ? "" : String(amount),
       dilution_pct: "10",
       note_group: l.group_no !== null ? (gmap[l.group_no] ?? "") : "",
-    });
+    };
+    lines.push(line);
     hints.push({
       written: l.name,
       flags,
       matchedBy,
       initialOilId: oilId,
+      initialAmount: line.amount,
+      initialGroup: line.note_group,
       // 名前がぴったり同じなら、覚えなくても次も結びつく。毎回選ぶ書き方は、覚え直さない
       rememberDefault: matchedBy !== "name" && !alias?.ask_every_time,
       askEveryTime: !!alias?.ask_every_time,
@@ -264,5 +269,8 @@ export type FinalLine = {
   written: string | null;
   matched_by: MatchedBy; // 最初に精油を選んでおいた理由
   initial_oil_id: string | null; // 最初に選んでおいた精油(oil_id と違えば、人が直した)
+  // 最初に入れておいた数字・グループ(2026-12-16 から。それより前の保存にはない)。amount・note_group と違えば、人が直した
+  initial_amount?: number | null; // 読めなかったときは null
+  initial_group?: string; // なかったときは ""
   remembered: boolean; // 辞書に覚えたか
 };

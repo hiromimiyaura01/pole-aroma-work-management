@@ -121,6 +121,8 @@ export async function saveReading(formData: FormData) {
   const remember = formData.getAll("remember").map(String);
   const matchedBy = formData.getAll("matched_by").map(String);
   const initialOil = formData.getAll("initial_oil_id").map(String);
+  const initialAmount = formData.getAll("initial_amount").map(String);
+  const initialGroup = formData.getAll("initial_group").map(String);
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -142,6 +144,13 @@ export async function saveReading(formData: FormData) {
       written: written[i] || null,
       matched_by: (["dictionary", "name"].includes(matchedBy[i]) ? matchedBy[i] : "") as MatchedBy,
       initial_oil_id: initialOil[i] || null,
+      // 手で足した行(written なし)には、最初の値はない
+      ...(written[i]
+        ? {
+            initial_amount: initialAmount[i] === "" || !Number.isFinite(Number(initialAmount[i])) ? null : Number(initialAmount[i]),
+            initial_group: initialGroup[i] ?? "",
+          }
+        : {}),
       remembered: remember[i] === "1" && !!written[i],
     }));
 
