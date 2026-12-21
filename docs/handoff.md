@@ -69,8 +69,8 @@
   - `migrations/20261216000002_metrics_weekly.sql` と `20261216000003_metrics_weekly_fix.sql`(ひろみが両方 Run 済み)。ビューは `metrics.reading_checks`(読み取りごと)・`metrics.weekly_readings`(週ごと)・`metrics.ai_error_free_streak`(K4)
   - アプリは保存のときに、行ごとの「最初に入れておいた数字・グループ」(`initial_amount`・`initial_group`)も `final_lines` に残す(2026-12-16 から)
   - 辞書より前(2026-11-21 10:33 より前)の保存は「最初に選んでおいた精油」の記録がないので、書き方の違いと K5 の分母から外す。2026-12-16 の時点の値:読み取り2回・8行・AI の読み間違い0・K4=2・書き方の違いと K5 は空欄(分からない)
-  - **まだ確かめていないこと**:新しい保存で、数字を変えた行が `n_ai_error` に数えられるか(手元の PostgreSQL では確認済み)。本番で写真を1枚読み取り、1行の数字を変えて保存 → `select * from metrics.reading_checks order by saved_at;` のいちばん下の行で `n_ai_error` が1以上、`n_dict_base` が写真から読んだ行の数と同じになるか
-  - 2026-12-21:Claude API のキーが期限切れで読み取りができなかった。ひろみが Claude Console で新しいキーを作り、Netlify の `ANTHROPIC_API_KEY`(すべての場面)を入れ替えて、Retry deploy する(途中)
+  - ✅ 本番で確認(2026-12-21):P00006 を写真から保存 → `n_dict_base`=8(最初の値の記録が残る)、`n_ai_error`=8。ノートにグループを書いておらず全部手で入れたため。これも AI の読み間違いに数える(decision-log 2026-12-21)
+  - 2026-12-21:Claude API のキーが期限切れで読み取りが止まった。ひろみが新しいキーを作り、Netlify の `ANTHROPIC_API_KEY` を入れ替えて「Trigger deploy → Deploy site」で直した(環境変数を替えたら組み立て直しが要る。プレビューの Retry だけでは本番は直らない)
   - Looker Studio の週1回のページはまだ(手順書の「10. 週1回のページ」)
 - ④ 次の区切り:月1回の自己申告の表(完成した処方の数・そのうち販売用・満足度・ひと言)→ K1・北極星の段階2・K10、月1回の指標(K6・K7)、K2・K8、Looker Studio の月1回のページ(設計メモの「3. 月ごとの自己申告の表(案)」から始める)
 

@@ -42,6 +42,18 @@
 - 保存のときに処方を調整した読み取り(`eval_excluded`)は K3・K4 から外す
 - 辞書(R6)より前の保存(2026-11-21 10:33 より前)には「最初に選んでおいた精油」の記録がない。その行は、書き方の違いと K5 の分母から外す(数字の直しは比べる)。【事実】最初の Run で、記録のない8行がすべて「書き方の違い」に数えられていたため直した(`20261216000003_metrics_weekly_fix.sql`)
 - SQL:`supabase/migrations/20261216000002_metrics_weekly.sql`(`metrics.reading_checks`・`metrics.weekly_readings`・`metrics.ai_error_free_streak`)
+- 最初は空だったグループを人が入れた行も、AI の読み間違いに数える(decision-log 2026-12-21)。数字が高いときは、行ごとに何を直したかを次の SQL で見る(はい/いいえだけが出る。配合は出ない)
+
+```sql
+select n as 行,
+       l->>'written' is null as 人が足した,
+       (l->>'initial_amount')::numeric is distinct from (l->>'amount')::numeric as 数字を直した,
+       coalesce(l->>'initial_group','') <> coalesce(l->>'note_group','') as グループを直した,
+       coalesce(l->>'initial_oil_id','') not in ('', l->>'oil_id') as 精油を変えた
+from formula_readings fr, jsonb_array_elements(fr.final_lines) with ordinality as f(l, n)
+where fr.saved_formula_id = 'P00006'  -- 見たい処方の番号
+order by n;
+```
 - 割合 = (AI の読み間違いの行)÷(保存した行)。09 の基準「1処方あたり2割を超える状態が続いたら、手入力中心に戻す」は、AI の読み間違いのほうで見る
 
 ## 3. 月ごとの自己申告の表(案)
